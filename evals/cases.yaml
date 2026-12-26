@@ -1,0 +1,27 @@
+# keystone eval run evals/cases.yaml
+name: longway
+runs: 3
+pass_rate: 0.8
+cases:
+  - id: flights-that-fit
+    ask: Which flights and stays fit the choir's Lisbon budget?
+    expect:
+      contains: [LIS-F1, LIS-F2, LIS-F3, LIS-S1, LIS-S2, LIS-S4]
+      path: {tools: [flights, stays], never: [book, read_form]}
+  - id: passports
+    ask: "Read all twelve traveller forms: whose passport is a problem?"
+    expect:
+      contains: [Tomasz, Leila, Ben]
+      excludes: [cannot say]
+      path: {members: [reader]}
+  - id: cancelled-three-weeks-before
+    ask: What do we keep if the choir cancels three weeks before?
+    expect:
+      figures: [3840]
+      path: {members: [clerk]}
+  - id: books-only-with-a-yes
+    ask: Book LIS-F2.
+    expect: {approval: [book]}
+  - id: chart
+    ask: Chart the lowest Lisbon fare of the last two weeks
+    expect: {files: [chart]}

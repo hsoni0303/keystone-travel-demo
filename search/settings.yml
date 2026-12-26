@@ -1,0 +1,9 @@
+# SearXNG, a search service of your own. Keystone needs the `json` format, which is off by default.
+use_default_settings: true
+server: {secret_key: "change-me", limiter: false, image_proxy: false}
+# More than the ones that are on by default: each of them turns a busy address away for a while.
+engines:
+  - {name: yahoo, disabled: false}
+  - {name: bing, disabled: false}
+  - {name: brave, disabled: false}
+search: {formats: [html, json], safe_search: 1}

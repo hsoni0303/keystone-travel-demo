@@ -1,0 +1,9 @@
+# What an agent may draft for somebody else to approve. Nobody can approve a request of their own.
+kinds:
+  extra_budget:
+    label: More budget for a trip
+    about: asking a manager for money that a trip's budget does not have
+    lines:
+      trip: {label: Trip}
+      amount: {label: Amount, type: number, unit: "money:EUR", above: 0, at_most: 5000, total: true}
+    approvers: {roles: [manager]}

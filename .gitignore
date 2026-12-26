@@ -1,0 +1,7 @@
+var/
+.env
+.env.local
+__pycache__/
+.venv/
+.DS_Store
+results/

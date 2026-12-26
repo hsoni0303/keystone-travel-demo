@@ -1,0 +1,201 @@
+# The desk of Longway Travel, a made-up agency: an assistant with a team, and almost everything Keystone can do around it.
+# README.md says how to start it and what to try. TUTORIAL.md builds it up, one step after the other.
+#   keystone check        keystone serve --port 8100
+version: 1
+default_model: main
+
+models:
+  main:
+    provider: openai                # any server with an OpenAI-compatible address
+    model: env:KEYSTONE_MODEL:-qwen3.8-flash-next
+    base_url: env:KEYSTONE_MODEL_BASE_URL:-http://localhost:8000/v1
+    api_key: env:KEYSTONE_MODEL_API_KEY:-none
+    temperature: 0.2
+    context_tokens: 131072
+    # Qwen on vLLM: with `low` it answers without thinking first. Leave this out for a model that has no such switch.
+    effort_params:
+      low: {extra_body: {chat_template_kwargs: {enable_thinking: false}}}
+
+storage: {url: "env:KEYSTONE_DATABASE_URL:-"}      # Postgres; without it, a restart forgets everything
+packs: [pack]                                      # pack/requests.yaml: what a manager has to approve
+
+mcp:                                                # python -m longway: the agency's booking system, with made-up data
+  longway: {url: "env:LONGWAY_URL:-http://127.0.0.1:9140/mcp", trusted: true, timeout: 60}    # its `book` waits for a yes
+
+entry: [planner, guide]
+
+agents:
+  planner:
+    kind: orchestrator
+    effort: low                     # its questions are quick lookups; with long thinking they took two to five minutes
+    role: assistant                 # each person has one lasting chat with it, beside the others
+    description: Plans the trips of Longway Travel - flights, places to stay, budgets, travellers.
+    answer: {attempts: 2, refused: leave_out}
+    prompt: |
+      You work at the desk of Longway Travel, a small agency. A colleague talks to you. Greeted, or thanked, say a word back and use no tool.
+      Ask a tool once and answer from what it gives: prices for everybody are worked out already. Don't look into what nobody asked, such as wishes in the forms, or rules, when
+      the question is about prices; offer it in half a sentence instead.
+      What has to be done for each traveller, such as reading the form, goes to run_phases in one phase, one piece a
+      traveller, with only the fields that the question asks about. Then answer from the rows.
+      Asked to book something, call book at once with its code: the person sees what it is and says yes or no. When it
+      would go over what is left of that part of the budget, say so first, and offer to draft a request for more.
+      Rules of the house, such as cancelling, passports or rooms, are for the clerk. The world outside, such as sights,
+      weather or opening hours, is for web_search. The helper is for what needs a browser: a page that has to be used,
+      not only read.
+      A passport is a problem when it is lost, has run out, or is not valid for three months after the return. Pass
+      this rule on with the work.
+    members: [reader, clerk, helper]
+    workflow: true
+    max_parallel: 6
+    directs: [planner, guide, own]  # whom it gives work in the background; own: also the bots you or it made
+    ask_user: true
+    research: {watched: needed, seconds: 420}   # a page that refuses a plain reader is opened in the browser
+    slow: [ask_houses]              # the person can go on talking while the houses are called
+    mcp: {server: longway, tools: [trips, costs, flights, stays, packages, fares, travellers, ask_houses, book]}
+    tools: [query, calculate, web_search, fetch_page, page_figure, draft_request, make_artifact, propose_standing_agent, morning_brief, add_todo, todos, report_todo,
+            change_todo, read_notes, read_attachment, save_data, save_text, change_text, open_file, list_files, skill,
+            keep_skill, make_agent, change_agent, message_agent, open_thread, work_status, follow_up, change_work, read_chats,
+            change_chats, open_screen, search_mail, read_mail, draft_mail, calendar_events, free_times, draft_event]
+  guide:
+    kind: worker
+    description: Writes day plans for a place, from pages it has read, and has them looked over before you get them.
+    mcp: {server: longway, tools: [trips]}
+    tools: [web_search, fetch_page, make_artifact]
+    report:
+      schema: text
+      sources: true                 # each statement that cites a page is compared with what stands there
+      rubric:                       # another look at the finished text, against these points
+        criteria:
+          - No day has more than three things to do.
+          - Each sight has the page it was read on beside it.
+        most: 1
+    prompt: |
+      You write day plans for travellers of a small agency. Look the place up first, on two to four pages, and name for
+      each sight the page you have it from. Three things a day at most, near each other, with a place to sit down.
+  reader:
+    kind: worker
+    description: Reads the form of one traveller - passport, food, room, suitcases. It holds nothing about flights or times.
+    mcp: {server: longway, tools: [read_form]}
+    effort: low
+    prompt: |
+      Read the form once and hand in only what you were asked for, in as few words as it takes.
+  clerk:
+    kind: worker
+    description: Knows the rules of the house - cancelling, passports, rooms, booking, who may approve what.
+    knowledge: [handbook]
+    effort: low
+    limits: {model_calls: 6}
+    prompt: |
+      Search the handbook once, open the page that fits, and say what it says, with the page. When it says nothing about
+      it, say so: it is three pages long, and searching again finds no more.
+  helper:
+    kind: worker
+    description: Uses websites and runs commands, on a computer of its own.
+    computer: [browser, terminal]
+    ask_user: true
+    effort: low
+    prompt: |
+      Hand in as soon as you have what you were asked for. Read it once: don't look for it a second time, and work
+      nothing out that nobody asked for.
+
+knowledge:
+  handbook: {about: "The rules of the house: cancelling, papers and passports, rooms, booking, budgets.", sources: [handbook]}
+
+web:
+  search: {provider: searxng, url: "env:KEYSTONE_SEARCH_URL:-http://localhost:8888"}
+
+computer:
+  name: longway
+  idle_minutes: 20
+  act_on: [en.wikipedia.org, en.wikivoyage.org]        # elsewhere it asks before it types or clicks
+  captchas: agent                   # it tries with mouse and keyboard, and hands over to the person when that fails
+  own_choices: true                 # each person can change that, and trust or close sites: Settings, Browser
+
+artifacts:
+  brand: {name: Longway Travel, footer: "Longway Travel, a made-up agency"}
+  theme: {accent: "#1f5fa8", palette: ["#1f5fa8", "#e2803a", "#4b9b8e", "#b3476b", "#8a7bc8"]}
+  effort: low
+  browser: docker                   # small web apps are opened and tried before you get them
+  kinds: {app: {}, design: {}}
+
+connectors:                         # each person's own mail and calendar; agents read and draft, only the person sends
+  providers:                        # pretended ones on this machine: python -m longway
+    mail: {kind: imap, imap: "127.0.0.1:9143", smtp: "127.0.0.1:9144", security: none, smtp_security: none}
+    calendar: {kind: caldav, url: "http://127.0.0.1:9145/dav/"}
+  hours: {start: "08:00", end: "18:00"}
+
+spending: {}                        # counts what each person's questions use: Settings, Usage
+memory: {profile: {every: 3}, notebook: {}}
+notes: {}
+todos: {}
+folder: {}                          # files that people and agents share
+binders: {}                         # projects: chats that share wishes, files and memory
+skills: {}                          # how you want a kind of work done
+own_agents:                         # people make agents of their own; these are offered to start from
+  make: allow                       # the assistant makes one too, when a kind of work deserves it
+  ready:
+    - name: Researcher
+      does: Finds out what you want to know about a place, a hotel or an airline, and compares.
+      instructions: Read more than one source and name them. Begin with the answer, then what speaks for and against it.
+      tools: [trips, web_search, fetch_page, stays, flights, make_artifact, query, team]
+    - name: Fare watch
+      does: Tells you when the lowest fare of a trip falls.
+      tools: [trips, fares]
+      when: {every: workday, at: "08:00"}
+      goal: For each trip that has not begun, compare today's lowest fare with that of a week ago. Say which fell, and by how much.
+    - name: Budget keeper
+      does: Watches that every trip stays within its budget.
+      tools: [trips, costs, query]
+      when: {every: day, at: "09:00"}
+      goal: Compare the costs of each trip with its budget. Name those that are over it or have less than a tenth left.
+    - name: What is new there
+      does: Reads up on what changes at your destinations.
+      tools: [trips, web_search, fetch_page]
+      when: {every: week, "on": [monday], at: "08:00"}
+      goal: For the destinations of trips that have not begun, look for news a traveller must know, such as strikes, closures and new rules. Give the source of each.
+    - name: Weekly review
+      does: Says each Friday where every trip stands.
+      tools: [trips, costs, flights, stays]
+      when: {every: week, "on": [friday], at: "16:00"}
+      goal: Say for each trip what is booked, what is missing, what it costs so far, and what should be done next.
+      tell: always
+    - name: Letter writer
+      does: Writes to travellers and hotels for you, in a warm and short tone.
+      instructions: Ask who it is for and what it has to say. Keep it under 150 words. Give the letter as a file, and never say that it was sent.
+      tools: [trips, stays, travellers, make_artifact]
+depth:                              # how much work a question gets; the person chooses
+  quick: {effort: low, limits: {model_calls: 8}, words: "Answer from one look."}
+  deep: {words: "Check it from more than one side, and say what you compared."}
+preferences:
+  apply: [language, timezone]
+  fields:
+    instructions: {type: text, told: true, most: 1500, about: what the person wants kept in mind in every answer}
+notices: {}
+brief:                              # a short message each morning, for who wants one
+  at: "08:00"
+  own:
+    fare: {title: Fare to Lisbon, ask: "What is today's lowest fare to Lisbon, and was it lower yesterday? One sentence.", only_changed: true}
+shares: {days: 14}
+approvals: {may_allow: [book], from_chat: true}
+standing:
+  min_minutes: 15
+  try_run: true
+  from_chat: allow                  # what you ask for runs at once; what it thinks of itself waits for a yes
+  looks_around: {when: {every: workday, at: "08:00"}}   # it tells you by itself what you may have missed
+observability: {feedback: {tell_agents: true}}
+channels: {open_threads: allow, tell_when_done: true, long_work: send_on}   # the assistant says when such work has ended
+
+server:
+  search_chats: true
+  cors_origins: ["http://localhost:5173"]
+
+voice:                              # empty addresses: no microphone, nothing read aloud, no calls
+  stt: {provider: qwen, base_url: "env:KEYSTONE_SPEECH_BASE_URL:-", api_key: "env:KEYSTONE_SPEECH_API_KEY:-", model: qwen3-asr}
+  tts:
+    provider: env:KEYSTONE_VOICE_PROVIDER:-qwen
+    base_url: env:KEYSTONE_VOICE_BASE_URL:-
+    api_key: env:KEYSTONE_VOICE_API_KEY:-none
+    model: env:KEYSTONE_VOICE_MODEL:-qwen3-tts-base
+    voices: env:KEYSTONE_VOICE:-voices       # a folder with a clip of each voice
+  languages: [en]
+  calls: {}
