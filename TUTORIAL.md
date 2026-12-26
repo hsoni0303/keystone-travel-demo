@@ -360,7 +360,7 @@ own_agents: {}
 Needs Docker or Podman. The first command is only needed once and takes about 2 GB:
 
 ```bash
-keystone computer build -p desk
+keystone computer build
 ```
 
 `desk/keystone.yaml`
