@@ -27,10 +27,10 @@ TRIPS = {
     "Kyoto": {"about": "A family's autumn holiday", "travellers": 4, "weeks": 14, "nights": 10, "budget": 14000},
     "Norway": {"about": "Two weeks by train for two", "travellers": 2, "weeks": 10, "nights": 13, "budget": 6400},
 }
-PARTS = {   # what each part may cost, and what is booked of it
+PARTS = {   # what each part may cost, and what is booked of it besides the offers below
     "Lisbon": {"Flights": (2400, 0), "Stay": (4200, 0), "Food": (1800, 640), "Outings": (1200, 415)},
-    "Kyoto": {"Flights": (4800, 5120), "Stay": (5200, 3900), "Food": (2400, 0), "Outings": (1600, 280)},
-    "Norway": {"Trains": (1500, 1120), "Stay": (3400, 2260), "Food": (900, 0), "Outings": (600, 190)},
+    "Kyoto": {"Flights": (4800, 0), "Stay": (5200, 0), "Food": (2400, 0), "Outings": (1600, 280)},
+    "Norway": {"Trains": (1500, 1120), "Stay": (3400, 0), "Food": (900, 0), "Outings": (600, 190)},
 }
 FLIGHTS = {   # offer: airline, leaves, lands, stops, price for one, seats left
     "Lisbon": {"LIS-F1": ("Blue Fjord Air", "07:10", "09:35", 0, 168, 21), "LIS-F2": ("Swift Atlantic", "11:40", "14:05", 0, 142, 14),
@@ -40,11 +40,11 @@ FLIGHTS = {   # offer: airline, leaves, lands, stops, price for one, seats left
 STAYS = {   # offer: name, kind, a night for a room of two, rooms free, minutes on foot to the centre, breakfast
     "Lisbon": {"LIS-S1": ("Casa do Eléctrico", "guest house", 118, 7, 9, True), "LIS-S2": ("Hotel Miradouro Azul", "hotel", 164, 12, 14, True),
                "LIS-S3": ("Pátio das Andorinhas", "flats", 96, 5, 22, False), "LIS-S4": ("The Sardine House", "hostel", 58, 9, 6, False)},
-    "Kyoto": {"KYO-S1": ("Willow Lane Inn", "guest house", 175, 3, 18, True), "KYO-S2": ("Hotel Kamo Terrace", "hotel", 210, 8, 11, True)},
-    "Norway": {"NOR-S1": ("Fjellstua Cabins", "cabins", 132, 4, 30, True), "NOR-S2": ("Harbour Rooms", "hotel", 158, 6, 8, True)},
+    "Kyoto": {"KYO-S1": ("Willow Lane Inn", "guest house", 195, 3, 18, True), "KYO-S2": ("Hotel Kamo Terrace", "hotel", 210, 8, 11, True)},
+    "Norway": {"NOR-S1": ("Fjellstua Cabins", "cabins", 132, 4, 30, True), "NOR-S2": ("Harbour Rooms", "hotel", 174, 6, 8, True)},
 }
-BOOKED: dict[str, float] = {}
-"""What was booked here since the server started: offer → what it cost."""
+BOOKED: dict[str, float] = {"KYO-F1": 5120, "KYO-S1": 3900, "NOR-S2": 2262}
+"""What is booked: offer → what it cost. What is booked while the server runs comes on top."""
 
 
 @cache

@@ -9,9 +9,9 @@ It shows what a company with a platform of its own has to bring: **an MCP server
 work**. There is no other code for the agents or the page here. All of that comes from the two libraries and is switched
 on in [`keystone.yaml`](keystone.yaml).
 
-![The film: the features one after the other](docs/film.webp)
+![The film: a team of agents at work, a swarm, bots that work together, scheduled work, and the rest](docs/film.webp)
 
-Filmed in the running demo; only the waits are cut. [The same with sound](https://github.com/hsoni0303/keystone-travel-demo/raw/main/docs/film.mp4) (2:48, 8 MB to download).
+Filmed in the running demo; only the waits are cut. [The same with sound](https://github.com/hsoni0303/keystone-travel-demo/raw/main/docs/film.mp4) (3:53, 10 MB to download).
 
 ![The travel desk: an answer in the chat, and the table behind it on the board](docs/chat.png)
 
@@ -69,8 +69,14 @@ npm start                     # http://localhost:5173
 
 | Ask or do | What it shows |
 |---|---|
+| "Is the choir ready for Lisbon? Read the twelve forms for passport problems, look up our house rule on them, and let the helper look on Wikivoyage which train goes from the airport into town." | A team at work: the lead gives each part to the agent who knows it. Click the steps under the answer, then **Play it again** |
+| "Read all twelve traveller forms: whose passport is a problem, and what must the kitchen know?" | A swarm: one helper for each form, side by side. Watch them in the panel on the right |
+| **Bots → +** | Bots of your own. Six are filled in already, such as one that watches fares |
+| Make the bots Researcher and Letter writer, then tell the second: "Ask the Researcher which stay in Lisbon is the cheapest for the choir, then write them two friendly lines about it." | Bots that work together: one asks the other, and goes on with the answer |
+| "Every weekday at half past eight, tell me the lowest fare to Lisbon." | A job that runs by itself. It starts with your yes |
+| **Jobs** | All that runs by itself. Try a job out before its time |
+| In the assistant's chat: "Work out in the background which trip has the tightest budget." | It opens a chat of its own for the work, and comes back with the result |
 | "Which flights and stays fit the choir's Lisbon budget?" | A table whose figures code has checked. Click the steps under the answer to see who did what |
-| "Read all twelve traveller forms: whose passport is a problem, and what must the kitchen know?" | Twelve helpers at once, live in the panel on the right |
 | "What do we keep if the choir cancels three weeks before?" | The rules of the house, with the page they stand on |
 | "Book flight LIS-F2 for the choir." | Nothing is booked before your yes |
 | "Leila wrote about the choir's flights. Draft her an answer." | It reads the mail, looks the prices up and writes. Only you can press Send. (Needs mail) |
@@ -81,15 +87,11 @@ npm start                     # http://localhost:5173
 | **Library → Notes** | Notes in colour. The agents can read them, and write one when you ask |
 | **+ → Deep research**, then "What must a visitor to Lisbon know about public transport tickets?" | Several rounds over the web, with a link to each source |
 | "Use the browser: open Wikipedia, look up Alfama, and tell me what the name comes from." | The browser opens beside the chat. Take it over at any time |
-| **Bots → +** | Bots of your own. Five are filled in already, such as one that watches fares |
-| In the assistant's chat: "Work out in the background which trip has the tightest budget." | It opens a chat of its own for the work, and comes back with the result |
-| "Every weekday at half past eight, tell me the lowest fare to Lisbon." | A job that runs by itself. It starts with your yes |
 | "Rename my chat about Kyoto to “Kyoto money” and pin it." | The assistant tidies your chats |
 | "Draft a request for 400 euros more for the Lisbon trip: the choir wants a boat tour." | A manager decides. Start a second page with `VITE_KEYSTONE_USER=mira` and `VITE_KEYSTONE_ROLES=manager` to approve it |
 | **Projects → New project**, with "Always answer in French" as its instructions | Chats that share instructions, files and memory |
 | "Keep this as a skill called Offers: always as a table, the cheapest first." | It is followed from the next question on |
 | The telephone, in the assistant's chat | A call that you can interrupt (needs the voice servers) |
-| **…** in the assistant's chat → **Delete** | It starts new, as on the first day |
 | ⌘K or Ctrl K | Finds chats, pages and settings |
 | **Settings** | Captchas and sites under Browser, what needs a yes under Permissions, what your questions used under Usage, and what is remembered of you |
 
