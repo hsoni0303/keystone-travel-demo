@@ -9,7 +9,9 @@ It shows what a company with a platform of its own has to bring: **an MCP server
 work**. There is no other code for the agents or the page here. All of that comes from the two libraries and is switched
 on in [`keystone.yaml`](keystone.yaml).
 
-[![Play the film: the features one after the other, in 2:48](docs/film.jpg)](docs/film.mp4)
+![The film: the features one after the other](docs/film.webp)
+
+Filmed in the running demo; only the waits are cut. [The same with sound](https://github.com/hsoni0303/keystone-travel-demo/raw/main/docs/film.mp4) (2:48, 8 MB to download).
 
 ![The travel desk: an answer in the chat, and the table behind it on the board](docs/chat.png)
 
